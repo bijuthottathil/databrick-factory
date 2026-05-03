@@ -1,0 +1,58 @@
+sources:
+  - source_name: weather_api
+    source_type: api_json
+    api_url: https://api.openweathermap.org/data/2.5/weather
+    method: GET
+    query_params:
+      lat: 29.7633
+      lon: -95.3677
+      units: imperial
+    api_key: 1763f19f0a0e765838469a47c6b27354
+    api_key_param: appid
+    bronze_path: /Volumes/databrickfactory/raw/datastore/data/output/bronze/weather
+    silver_path: /Volumes/databrickfactory/raw/datastore/data/output/silver/weather
+    gold_path:   /Volumes/databrickfactory/raw/datastore/data/output/gold/weather
+    enable_quality_checks: true
+    enable_audit_logging: true
+    quality_min_rows: 1
+    quality_null_check_cols: [name, main_temp, main_humidity]
+    quality_raise_on_failure: false
+    audit_table: databrickfactory.raw.pipeline_runs
+    is_active: true
+
+  - source_name: sales_csv
+    source_type: csv
+    file_path: /Volumes/databrickfactory/raw/datastore/data/sales.csv
+    bronze_path: /Volumes/databrickfactory/raw/datastore/data/output/bronze/sales
+    silver_path: /Volumes/databrickfactory/raw/datastore/data/output/silver/sales
+    gold_path:   /Volumes/databrickfactory/raw/datastore/data/output/gold/sales
+    enable_quality_checks: true
+    enable_audit_logging: true
+    quality_min_rows: 1
+    quality_null_check_cols: [order_id, product, amount]
+    is_active: true
+
+  - source_name: products_excel
+    source_type: excel
+    file_path: /Volumes/databrickfactory/raw/datastore/data/products.xlsx
+    sheet_name: Sheet1
+    bronze_path: /Volumes/databrickfactory/raw/datastore/data/output/bronze/products
+    silver_path: /Volumes/databrickfactory/raw/datastore/data/output/silver/products
+    gold_path:   /Volumes/databrickfactory/raw/datastore/data/output/gold/products
+    enable_quality_checks: true
+    enable_audit_logging: true
+    quality_min_rows: 1
+    quality_null_check_cols: [product_id, product_name, unit_price]
+    is_active: true
+
+  - source_name: orders_sqlserver
+    source_type: sqlserver
+    jdbc_url: "jdbc:sqlserver://myserver.database.windows.net:1433;databaseName=mydb"
+    query: "SELECT * FROM dbo.Orders WHERE OrderDate >= DATEADD(day,-7,GETDATE())"
+    secret_scope: kv_secret_scope
+    target_table: bronze.orders
+    enable_quality_checks: true
+    enable_audit_logging: true
+    quality_min_rows: 1
+    quality_null_check_cols: []
+    is_active: false
